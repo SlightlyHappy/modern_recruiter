@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build
+        run: |
+          pip install build
+          python -m build
+
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: |
+            dist/*
+            dist/SHA256SUMS
+
+      # PyPI publish is intentionally not wired up yet — this project has not
+      # registered a PyPI trusted publisher (OIDC) for
+      # https://github.com/slightlyhappy/modern-recruiter. Once that's set up
+      # at https://pypi.org/manage/project/modern-recruiter/settings/publishing/,
+      # uncomment the job below. Until then, releases produce a downloadable,
+      # checksummed build artifact on this workflow run and nothing more.

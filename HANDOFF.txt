@@ -1,0 +1,394 @@
+===============================================================================
+MODERN RECRUITER - AGENT HANDOFF BRIEF
+Written 2026-08-04. Read this fully before touching any file.
+===============================================================================
+
+WHAT THIS IS
+-------------------------------------------------------------------------------
+A local-first resume RAG (retrieval-augmented generation) system for recruiters.
+You point it at a folder of resumes, it embeds them on your own GPU, and you
+chat with an agent that finds and evaluates candidates with citations.
+
+It is being extracted from a private company codebase and prepared for public
+release on GitHub as an open-source project.
+
+THE PITCH (this drives every design decision):
+  Candidate resumes NEVER leave the user's machine. Embeddings run locally on
+  the user's own hardware. Only chat completions go to a remote LLM provider,
+  and even that is optional if the user runs a local model. Nearly every
+  competing resume-screening tool uploads candidate PII to a vendor. This one
+  structurally cannot.
+
+Second differentiator: it ships an MCP (Model Context Protocol) server, so it
+plugs directly into Claude Code, Claude Desktop, or any MCP host. The recruiter
+gets an agent that can search their private candidate corpus.
+
+
+TARGET USER EXPERIENCE (the goal to build toward)
+-------------------------------------------------------------------------------
+  1. User clones the repo
+  2. Installs (pip install -e . or pipx)
+  3. Runs a launch command
+  4. Is prompted for their LLM provider API key(s)
+  5. Pastes the path to a folder containing their resumes
+  6. Embedding runs locally on their PC hardware (CUDA if available, else CPU)
+  7. They start chatting to find candidates
+
+Steps 4 and 5 do not exist yet. Step 6 and 7 work well already. See PHASE 2
+and PHASE 4 below.
+
+
+===============================================================================
+HARD RULES - VIOLATING THESE CAUSES REAL HARM
+===============================================================================
+
+1. NO CANDIDATE DATA. EVER.
+   This code was extracted from a system holding ~4,000 real job applicants'
+   resumes, names, emails, phone numbers and employment histories. None of that
+   is in this folder and none of it may ever enter it. Real people's private
+   data published to GitHub is irreversible and harmful.
+
+2. NEVER POINT THIS CODE AT THE ORIGIN CORPUS.
+   The origin lives at D:\DocumentsV2.1\WorkRelated\Resumes. Do not read from
+   it, copy from it, symlink to it, or use it as a test fixture. If you need
+   test data, GENERATE SYNTHETIC RESUMES (see PHASE 6).
+
+3. NEVER `git init` OR `git add` ANYTHING FROM THE ORIGIN TREE.
+   Once real data is committed it is in history forever, and history survives
+   deletion. There is currently NO .git directory here. That is deliberate.
+   Initialise git only when the verification gate (bottom of this file) passes.
+
+4. NO SECRETS IN THE REPO.
+   No .env with real keys. No API keys in code, tests, docs, or example configs.
+   User keys belong in a config file outside the repo (~/.modern-recruiter/),
+   created at runtime with 0600 permissions.
+
+5. NO COMPANY BRANDING IN THE PUBLIC RELEASE.
+   The origin company is "Bear Systems". Ten cosmetic references remain in the
+   copied code (listed under PHASE 5). All must go. The project is generic
+   recruiting infrastructure, not one company's internal tool.
+
+
+===============================================================================
+CURRENT STATE - WHAT IS IN THIS FOLDER RIGHT NOW
+===============================================================================
+
+  resume_rag/        21 modules - the retrieval engine
+  agent_resume/       7 modules - MCP server, HTTP server, JSON CLI
+  pyproject.toml      packaging metadata (still carries origin naming)
+  HANDOFF.txt         this file
+
+28 Python files, ~772 KB. All modules compile (`python -m compileall .` passes).
+
+VERIFIED CLEAN as of the copy:
+  - 0 personal email addresses
+  - 0 phone numbers
+  - 0 API keys or secrets
+  - 0 references to the origin's LinkedIn automation tooling
+  - 0 candidate records, index files, or databases
+
+DELIBERATELY EXCLUDED FROM THE COPY:
+  - resume_rag/eval_set.json  -- contained REAL candidate names and email
+                                 fragments. Must be regenerated from scratch
+                                 against a synthetic corpus. Do not go looking
+                                 for the original.
+  - the entire LinkedIn lead-scraping package (~6,500 LOC) -- different product,
+    and a legal/ToS surface that does not belong on a public profile
+  - the built index directory (~170 MB of candidate text and contacts)
+  - all __pycache__
+
+IMPORTANT: THE CODE DOES NOT CURRENTLY RUN FROM THIS LOCATION.
+  resume_rag/config.py line 12 reads:
+      RESUMES_ROOT = AI_ROOT.parent
+  The package infers the resume corpus location from where the package itself
+  sits on disk. It expects to live INSIDE the corpus folder. That assumption is
+  the single biggest thing to fix. See PHASE 2.
+
+
+===============================================================================
+ARCHITECTURE - HOW IT WORKS
+===============================================================================
+
+INGEST PIPELINE (resume_rag/ingest.py)
+  discover folders -> collect documents -> extract text -> chunk ->
+  embed (local) -> store in Chroma + BM25 -> build person cards -> write manifest
+
+  Incremental: files are fingerprinted (path + size + mtime), unchanged files
+  are skipped, and embeddings are cached in sqlite per model. Re-runs are cheap.
+  Changing the embedding model forces a full rebuild, because mixing vector
+  spaces silently corrupts retrieval.
+
+RETRIEVAL (resume_rag/retrieve.py, hybrid.py, rerank.py)
+  Hybrid: dense vector search (Chroma) + sparse BM25, fused, then reranked by a
+  cross-encoder. Returns evidence chunks with citations. This is genuinely good
+  and needs no changes -- do not rewrite it.
+
+IDENTITY (resume_rag/identity.py, persons.py)
+  People are resolved by email > phone > normalised name, so the same candidate
+  appearing in multiple folders collapses to one person card. Person cards carry
+  aggregated stats and heuristic features.
+
+MEMORY (resume_rag/memory.py, mandates.py)
+  Append-only decisions.jsonl and notes.jsonl, plus saved job mandates. Verdicts
+  persist across sessions and are fed back into later prompts. This is a real
+  differentiator -- most RAG demos are stateless.
+
+AGENT SURFACES (agent_resume/)
+  - mcp_server.py   MCP stdio server for Claude Code / Claude Desktop
+  - http_server.py  loopback HTTP, standard library only, no web framework
+  - cli.py          one-shot JSON CLI
+  All three wrap the same api.py, so behaviour stays consistent.
+
+MODELS
+  Embeddings: BAAI/bge-base-en-v1.5 (768-dim), local, CUDA or CPU
+  Reranker:   BAAI/bge-reranker-base, local, lazy-loaded
+  Chat:       remote via OpenRouter / Google Gemini / Ollama Cloud
+
+DEPENDENCIES (from pyproject.toml)
+  chromadb, sentence-transformers, torch, rank_bm25, requests, pymupdf, pypdf,
+  python-dotenv
+  extras: [mcp] mcp>=2.0   [cli] rich, prompt_toolkit
+
+
+===============================================================================
+WORK REMAINING - PHASES IN DEPENDENCY ORDER
+===============================================================================
+
+PHASE 2 - INVERT THE CORPUS ROOT   [the critical path, ~half the total effort]
+-------------------------------------------------------------------------------
+The package must stop inferring the corpus from its own location and start
+taking it as explicit input.
+
+Replace `RESUMES_ROOT = AI_ROOT.parent` (config.py:12) with resolution in this
+priority order:
+      --corpus CLI flag
+   -> RESUME_CORPUS environment variable
+   -> ~/.modern-recruiter/config.json
+   -> interactive first-run prompt
+
+Then re-home every derived path. config.py lines 53-72 define these, and they
+currently assume sibling folders of the origin corpus:
+   RAG_HOME        -> <corpus>/.modern-recruiter/  or an OS data dir.
+                      NOT the origin's AI/.resume_rag
+   EXPORT_DIR      -> under RAG_HOME. Drop the "AI_exports" sibling assumption.
+   OUTREACH_DIR    -> DELETE (config.py:194). resume_rag/suppress.py reads the
+                      origin company's outreach-campaign folder to decide who
+                      was already contacted. Replace with a plain user-managed
+                      blocklist file under RAG_HOME.
+
+Acceptance test: install into a clean venv in a temp directory, point it at an
+arbitrary folder anywhere on disk, and ingest successfully.
+
+
+PHASE 3 - HARDEN INGEST
+-------------------------------------------------------------------------------
+Three defects, all discovered the hard way on a real 4,000-document corpus:
+
+(a) FORMAT COVERAGE. ingest.py:64 `collect_docs()` reads only *.pdf and *.txt.
+    On a real corpus roughly 13% of resumes are .docx or legacy .doc. They are
+    currently skipped SILENTLY, which is the worst possible failure mode.
+    Add DOCX (python-docx) and legacy .doc (best-effort text salvage).
+
+(b) TRUST MAGIC BYTES, NOT FILE EXTENSIONS. In the origin corpus, 520 files
+    named "*.pdf" were actually DOCX (zip, PK\x03\x04) or legacy DOC
+    (\xd0\xcf\x11\xe0). Sniff the first 4 bytes and route on that. Never trust
+    the extension.
+
+(c) FLAT-FOLDER SUPPORT. extract.py:13 `discover_role_folders()` requires
+    top-level subdirectories each containing PDFs. A user who pastes a single
+    flat folder of resumes currently gets zero results with no error. Support
+    both flat and nested layouts, and recurse.
+
+Also worth surfacing: ~2.7% of real-world resumes are scanned images with no
+text layer. Detect and report them explicitly ("N files had no extractable
+text") rather than dropping them quietly. Optional OCR is a good later feature.
+
+
+PHASE 4 - FIRST-RUN WIZARD
+-------------------------------------------------------------------------------
+`modern-recruiter init` should:
+  - detect hardware (CUDA available? how much VRAM?) and pick embedding defaults
+  - ask which LLM provider(s) the user wants and collect API key(s)
+  - ask for the resume corpus path, validate it exists and contains documents
+  - write ~/.modern-recruiter/config.json with 0600 permissions
+  - offer to run the first ingest immediately
+
+Keys must never be written into the repo directory. Validate each key with a
+cheap API call and report failures clearly rather than at first use.
+
+
+PHASE 5 - DE-BRAND
+-------------------------------------------------------------------------------
+Ten cosmetic string references to the origin company remain:
+   resume_rag/llm.py:99, 264        X-Title headers
+   resume_rag/recruiter.py:15       SYSTEM_BASE persona prompt
+   resume_rag/taxonomy.py:1         module docstring
+   resume_rag/ui.py:102, 107        CLI banner
+   resume_rag/__init__.py:1         package docstring
+   agent_resume/mcp_server.py:27,65 MCP INSTRUCTIONS + server title
+   pyproject.toml                   name + description
+
+Two dev-machine paths also survived and must be rewritten:
+   agent_resume/http_server.py:14   docstring example
+   resume_rag/README.md:6           install instruction
+
+Substantive de-branding:
+   resume_rag/taxonomy.py is a UAV / aerospace / defence taxonomy with the
+   origin company's six exact role folders hardcoded. Move it to an external
+   YAML/JSON config the user can edit. Ship a generic default; optionally ship
+   domain packs (engineering, sales, healthcare) as examples.
+
+   resume_rag/recruiter.py SYSTEM_BASE describes the origin company's internal
+   recruiter persona. Rewrite generically.
+
+KEEP the module names resume_rag and agent_resume. They are descriptive and
+neutral. Renaming buys churn with no benefit. Change only the distribution name
+in pyproject.toml (currently "bear-resume-ai") and the console script names.
+
+
+PHASE 6 - SYNTHETIC CORPUS, EVAL SET, TESTS
+-------------------------------------------------------------------------------
+Create samples/ containing 8-12 FABRICATED resumes:
+  - invented names, @example.com addresses, 555-01xx phone numbers
+  - varied formats: some PDF, some DOCX, some TXT, ideally one image-only PDF
+  - varied domains so retrieval tests can discriminate between them
+  - a README in samples/ stating plainly that these are synthetic
+
+This is not optional garnish. It is what lets a stranger try the tool in 60
+seconds without supplying their own candidates, it is what your CI runs against,
+and it is what the demo GIF is recorded from.
+
+Then regenerate resume_rag/eval_set.json against the synthetic corpus. The
+original was excluded from this copy because it referenced real people. Same
+schema: id, type (contact|search), query, expectations.
+
+Tests:
+  - smoke: ingest samples/ -> search -> assert expected candidates rank top-k
+  - unit: identity resolution, chunking, magic-byte sniffing, config resolution
+  - CI must run CPU-only. Do not require a GPU runner.
+
+
+PHASE 7 - PROFESSIONAL PACKAGING
+-------------------------------------------------------------------------------
+This is what separates "someone's dumped script folder" from a project people
+trust enough to install.
+
+LICENSE
+  Apache-2.0. Chosen over MIT because it includes an express patent grant,
+  which matters for infrastructure others build products on. Put the full text
+  in LICENSE and add the SPDX identifier to pyproject.toml.
+
+README.md - lead with the value proposition, not the architecture
+  - one-sentence description, then a demo GIF or screenshot ABOVE THE FOLD
+  - badges: CI status, PyPI version, Python versions, licence
+  - "Why this exists": candidate PII never leaves your machine
+  - Quickstart: install -> init -> ingest -> chat, in under 10 lines
+  - MCP setup: a copy-pasteable JSON block for Claude Desktop / Claude Code
+  - Hardware expectations: what runs on CPU, what needs a GPU, rough timings
+  - Configuration reference
+  - Privacy and data handling: state explicitly what leaves the machine
+  - Contributing, licence
+
+.gitignore
+  .env, *.sqlite, .modern-recruiter/, corpus/, __pycache__/, .venv/, dist/,
+  build/, *.egg-info/, and any resume/document extensions at the repo root
+
+SECURITY.md
+  How to report a vulnerability privately. Note the tool handles PII and that
+  users are responsible for their own candidate data's lawful processing.
+
+CONTRIBUTING.md
+  Dev setup, how to run tests, code style, PR expectations. Keep it short.
+
+CODE_OF_CONDUCT.md
+  Contributor Covenant. Standard, expected, costs nothing.
+
+.github/
+  workflows/ci.yml        lint + tests on 3.10/3.11/3.12, Ubuntu + Windows
+  workflows/release.yml   tag -> build -> publish to PyPI via trusted publishing
+                          (OIDC, no long-lived token in secrets)
+  ISSUE_TEMPLATE/         bug report, feature request
+  PULL_REQUEST_TEMPLATE.md
+  dependabot.yml          weekly dependency updates
+
+pyproject.toml - bring it to modern standards
+  - rename project, rewrite description
+  - add: readme, license, keywords, authors, urls (Homepage, Issues, Changelog)
+  - add classifiers (Python versions, licence, topic, dev status)
+  - PIN OR BOUND DEPENDENCIES. torch and chromadb both break APIs between
+    minor versions; unbounded ranges guarantee future breakage reports.
+  - configure ruff and pytest here rather than in separate files
+
+Versioning and releases
+  Semantic versioning. Start at 0.1.0, NOT 1.0.0 -- signal that the API may
+  still move. Keep CHANGELOG.md in Keep a Changelog format. Tag releases and
+  attach built artifacts.
+
+Packaging
+  Publish to PyPI so installation is `pipx install modern-recruiter`. Test the
+  wheel in a clean container before tagging. A first-party Dockerfile is a nice
+  extra but is secondary to a working pip install, since the whole point is
+  local GPU access.
+
+Documentation
+  README carries a project this size. If it outgrows one page, move to
+  docs/ with mkdocs-material. Do not build a docs site before the tool works.
+
+
+===============================================================================
+PRE-PUBLISH VERIFICATION GATE
+Run every one of these. All must pass BEFORE `git init` and BEFORE any push.
+===============================================================================
+
+  # 1. No personal data
+  grep -riE "bear systems" .
+  grep -rhoE "[a-zA-Z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|rediffmail)\.[a-z]+" .
+  grep -rhoE "\+?91[0-9]{10}|\b[0-9]{10}\b" .
+
+  # 2. No secrets
+  grep -rE "sk-[a-zA-Z0-9]{20,}" .
+  find . -name ".env" -o -name "*.key" -o -name "*.pem"
+
+  # 3. No dev-machine paths
+  grep -rniE "D:\\\\|DocumentsV2|WorkRelated"
+
+  # 4. No stray large or binary files
+  find . -size +1M -not -path "./.git/*"
+
+  # 5. Clean install works from a DIFFERENT directory
+  python -m venv /tmp/mrtest && /tmp/mrtest/bin/pip install .
+  cd /tmp && modern-recruiter --help
+
+  # 6. Tests pass against the synthetic corpus only
+  pytest
+
+  # 7. After git init, before pushing
+  git log --stat        # expect ONE commit, no corpus files, no data
+
+Expected result of check 1 after Phase 5: zero hits. Right now it returns ten
+known cosmetic hits, all listed under PHASE 5.
+
+
+===============================================================================
+NOTES, GOTCHAS, AND THINGS LEARNED THE HARD WAY
+===============================================================================
+
+- The retrieval stack works well. Resist rewriting it. The work here is
+  packaging, configuration, and onboarding -- not the ML.
+
+- Embedding model changes invalidate the whole index. The ingest already
+  detects this and forces a rebuild. Preserve that behaviour; silently mixing
+  vector spaces produces subtly wrong results that are very hard to debug.
+
+- Real-world resume corpora are much messier than test fixtures:
+  extensions lie about content, ~13% are Word documents, ~3% are scanned
+  images with no text layer, and encodings vary. Design for mess.
+
+- The MCP server is the strongest hook for distribution. Recruiters using
+  Claude Desktop can get an agent over their own candidate corpus with a few
+  lines of JSON. Make that path the easiest one in the README.
+
+- Do not over-scope v1. Ship: local ingest, hybrid search, chat, MCP server.
+  Leave OCR, a web UI, ATS integrations, and multi-user support for later.
+
+- When in doubt about whether something can be published: it cannot. Ask.

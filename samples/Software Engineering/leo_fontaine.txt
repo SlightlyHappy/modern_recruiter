@@ -1,0 +1,5 @@
+Leo Fontaine
+leo.fontaine@example.com | 555-0104
+
+Full stack developer, 3 years. TypeScript, Node.js, SQL, Docker.
+Shipped and owned three production features from design to on-call.

@@ -1,0 +1,46 @@
+[
+  {
+    "id": "search_ops_greenfield",
+    "type": "search",
+    "query": "who has led a greenfield manufacturing plant ramp",
+    "expectations": {
+      "top_k": 5,
+      "expected_names": ["Jordan Micallef"]
+    }
+  },
+  {
+    "id": "search_swe_python_aws",
+    "type": "search",
+    "query": "senior backend engineer with Python and AWS experience",
+    "expectations": {
+      "top_k": 5,
+      "expected_names": ["Amara Okonkwo"]
+    }
+  },
+  {
+    "id": "search_b2b_sales_quota",
+    "type": "search",
+    "query": "enterprise B2B sales rep who owns a large quota",
+    "expectations": {
+      "top_k": 5,
+      "expected_names": ["Priya Venkatesh"]
+    }
+  },
+  {
+    "id": "search_fpa_budgeting",
+    "type": "search",
+    "query": "FP&A manager who owns budgeting and forecasting",
+    "expectations": {
+      "top_k": 5,
+      "expected_names": ["Diego Hernandez"]
+    }
+  },
+  {
+    "id": "contact_hana_kobayashi",
+    "type": "contact",
+    "query": "Hana Kobayashi",
+    "expectations": {
+      "expected_email": "hana.kobayashi@example.com"
+    }
+  }
+]

@@ -1,0 +1,111 @@
+{
+  "role_aliases": {
+    "head of operations": ["hoo", "operations", "ops leadership", "director operations"],
+    "uav test pilot": ["uav pilot", "drone pilot", "rpas", "test pilot", "uav"],
+    "uav technician": ["uav tech", "drone technician", "avionics tech", "uav maintenance"],
+    "iot and embedded systems": ["iot", "embedded", "firmware", "mcu", "electronics"],
+    "design_engineer_aerospace": ["aerospace design", "aero design", "cad aero", "aircraft design"],
+    "b2b sales": ["b2b", "sales", "business development", "bd"]
+  },
+  "skill_patterns": {
+    "military": [
+      "\\bcolonel\\b", "\\blt\\.?\\s*col\\b", "\\bmajor\\b", "\\bcaptain\\b",
+      "\\bwing commander\\b", "\\bsqn\\.?\\s*ldr\\b", "\\bindian army\\b", "\\bindian navy\\b",
+      "\\bindian air force\\b", "\\biaf\\b", "\\bbsf\\b", "\\bcrpf\\b", "\\bveteran\\b",
+      "\\bretd\\.?\\b", "\\bcounter[- ]insurgency\\b", "\\bunifil\\b", "\\bun mission\\b",
+      "\\bcommanding officer\\b", "\\bgeneral staff\\b"
+    ],
+    "ops_leadership": [
+      "\\boperations?\\b", "\\bp&l\\b", "\\bplant head\\b", "\\bsite head\\b",
+      "\\bhead of operations\\b", "\\bdirector.*operations\\b", "\\bcoo\\b",
+      "\\bsupply chain\\b", "\\blogistics\\b", "\\bcrisis\\b"
+    ],
+    "uav_pilot": [
+      "\\buav\\b", "\\bdrone\\b", "\\brpas\\b", "\\bdgca\\b", "\\bremote pilot\\b",
+      "\\btest pilot\\b", "\\bflight hours\\b", "\\bquadcopter\\b", "\\bfixed wing\\b"
+    ],
+    "uav_tech": [
+      "\\bavionics\\b", "\\bmaintenance\\b", "\\bassembly\\b", "\\bcalibration\\b",
+      "\\besc\\b", "\\bpropulsion\\b", "\\bground control\\b", "\\bgcs\\b"
+    ],
+    "embedded_iot": [
+      "\\biot\\b", "\\bembedded\\b", "\\bfirmware\\b", "\\bstm32\\b", "\\besp32\\b",
+      "\\bfreertos\\b", "\\bartik\\b", "\\bzephyr\\b", "\\bmicrocontroller\\b",
+      "\\bi2c\\b", "\\bspi\\b", "\\buart\\b", "\\bmqtt\\b", "\\bc\\+\\+\\b", "\\brtos\\b",
+      "\\barm cortex\\b", "\\bpcb\\b", "\\bsensor\\b"
+    ],
+    "aerospace_design": [
+      "\\bcati?a\\b", "\\bsolidworks\\b", "\\bnx\\b", "\\bansys\\b", "\\bcfd\\b",
+      "\\bfea\\b", "\\baerodynamic\\b", "\\bcomposite\\b", "\\bgd&t\\b",
+      "\\baerospace\\b", "\\baircraft\\b", "\\bstructural\\b"
+    ],
+    "b2b_sales": [
+      "\\bb2b\\b", "\\bsales\\b", "\\bbusiness development\\b", "\\bchannel partner\\b",
+      "\\bquota\\b", "\\bpipeline\\b", "\\benterprise sales\\b", "\\bdrm\\b"
+    ],
+    "leadership": [
+      "\\bled\\b", "\\bmanaged\\b", "\\bteam of\\b", "\\bhead\\b", "\\bdirector\\b",
+      "\\bvp\\b", "\\bchief\\b"
+    ]
+  },
+  "query_synonyms": {
+    "uav": ["drone", "rpas", "unmanned"],
+    "drone": ["uav", "rpas"],
+    "iot": ["embedded", "firmware", "mcu"],
+    "embedded": ["iot", "firmware", "stm32"],
+    "hoo": ["head of operations", "operations head", "director operations"],
+    "operations": ["ops", "head of operations"],
+    "military": ["army", "navy", "air force", "veteran", "colonel", "commander"],
+    "veteran": ["retd", "retired", "ex-serviceman", "military"],
+    "pilot": ["uav pilot", "test pilot", "remote pilot"],
+    "technician": ["tech", "maintenance", "avionics"]
+  },
+  "scorecards": [
+    {
+      "id": "greenfield_mfg_ops",
+      "title": "Greenfield manufacturing / plant ops leadership",
+      "match": ["greenfield", "manufacturing plant", "plant head", "factory", "production plant", "capacity ramp", "uav manufacturing", "drone manufacturing", "manufacturing hub"],
+      "dimensions": [
+        "Plant / manufacturing operations (production, yield, capacity)",
+        "Greenfield or major plant setup / ramp experience",
+        "Domain adjacency (UAV/defense/aerospace/auto/electronics mfg — not pure civil ICT)",
+        "Supply chain, quality, production engineering",
+        "Leadership span (plant head, P&L, large teams)",
+        "India / regulated industry comfort if relevant"
+      ]
+    },
+    {
+      "id": "uav_pilot",
+      "title": "UAV / drone pilot / flight ops",
+      "match": ["uav pilot", "drone pilot", "test pilot", "rpas", "dgca", "flight hours"],
+      "dimensions": [
+        "Pilot / RPAS / flight hours / ratings evidenced",
+        "UAV platforms and mission types",
+        "Regulatory (DGCA etc.) if relevant",
+        "Ops discipline / safety / training delivery if relevant"
+      ]
+    },
+    {
+      "id": "uav_tech",
+      "title": "UAV technician / maintenance / assembly",
+      "match": ["uav technician", "drone technician", "avionics", "uav maintenance", "drone repair"],
+      "dimensions": [
+        "Hands-on assembly / repair / avionics / maintenance",
+        "Platform exposure",
+        "Field vs lab vs factory fit",
+        "Safety / documentation discipline if evidenced"
+      ]
+    },
+    {
+      "id": "aerospace_design",
+      "title": "Aerospace / mechanical design engineering",
+      "match": ["aerospace design", "design engineer", "catia", "solidworks", "cad", "structural", "aero design"],
+      "dimensions": [
+        "CAD / analysis tools evidenced",
+        "Aerospace or adjacent product design (not only generic ME projects)",
+        "Ownership of parts/systems vs coursework only",
+        "Seniority vs mandate"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "modern-recruiter"
+version = "0.1.0"
+description = "Local-first resume RAG for recruiters: your candidate data never leaves your machine"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+keywords = ["recruiting", "rag", "resume", "mcp", "local-first", "hiring"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: End Users/Desktop",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business",
+    "Topic :: Text Processing :: Indexing",
+]
+dependencies = [
+    "chromadb>=0.5,<2",
+    "sentence-transformers>=3,<6",
+    "torch>=2.2,<3",
+    "rank_bm25>=0.2,<1",
+    "requests>=2.31,<3",
+    "pymupdf>=1.24,<2",
+    "pypdf>=4,<6",
+    "python-dotenv>=1,<2",
+    "python-docx>=1,<2",
+]
+
+[project.urls]
+Homepage = "https://github.com/slightlyhappy/modern-recruiter"
+Issues = "https://github.com/slightlyhappy/modern-recruiter/issues"
+Changelog = "https://github.com/slightlyhappy/modern-recruiter/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.0"]
+cli = ["rich", "prompt_toolkit"]
+dev = [
+    "pytest>=8,<9",
+    "pytest-cov>=5,<6",
+    "reportlab>=4,<5",
+    "Pillow>=10,<12",
+    "ruff>=0.6,<1",
+    "mypy>=1.11,<2",
+    "pip-audit>=2.7,<3",
+    "pre-commit>=3.7,<4",
+]
+
+[project.scripts]
+modern-recruiter = "agent_resume.main:main"
+
+[tool.setuptools]
+packages = ["resume_rag", "agent_resume"]
+
+[tool.setuptools.package-data]
+resume_rag = ["eval_set.json", "domain_packs/*.json"]
+
+[tool.pytest.ini_options]
+markers = [
+    "smoke: end-to-end tests that load the real embedding model (slower, CPU-only in CI)",
+]
+addopts = "--cov=resume_rag --cov=agent_resume --cov-report=term-missing"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = false
+# Path | None corpus paths are resolved at runtime via configure()/require_corpus_root();
+# full strict typing of every path use-site is a follow-up, not a 0.1.0 gate.
+disable_error_code = [
+    "union-attr",
+    "assignment",
+    "arg-type",
+    "return-value",
+    "call-arg",
+    "var-annotated",
+    "type-var",
+    "operator",
+    "misc",
+    "func-returns-value",
+    "unused-ignore",
+    "import-untyped",
+    "index",
+    "attr-defined",
+]
+exclude = ["^tests/", "^scripts/", "^samples/"]

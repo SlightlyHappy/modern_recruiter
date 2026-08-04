@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+.env
+*.sqlite
+*.sqlite3
+
+.modern-recruiter/
+corpus/
+
+# Belt-and-suspenders: resume file extensions should never be at repo root
+/*.pdf
+/*.docx
+/*.doc
+
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/

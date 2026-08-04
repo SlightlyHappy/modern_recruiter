@@ -1,0 +1,111 @@
+{
+  "role_aliases": {
+    "operations": ["ops", "operations leadership", "director operations", "coo"],
+    "software engineering": ["swe", "software engineer", "backend", "frontend", "full stack"],
+    "sales": ["b2b sales", "business development", "bd", "account executive"],
+    "product management": ["product manager", "pm", "product owner"],
+    "finance": ["fp&a", "controller", "accounting", "finance manager"],
+    "human resources": ["hr", "people ops", "talent", "recruiting"],
+    "customer success": ["customer support", "account management", "client success"]
+  },
+  "skill_patterns": {
+    "ops_leadership": [
+      "\\boperations?\\b", "\\bp&l\\b", "\\bplant head\\b", "\\bsite head\\b",
+      "\\bhead of operations\\b", "\\bdirector.*operations\\b", "\\bcoo\\b",
+      "\\bsupply chain\\b", "\\blogistics\\b", "\\bcrisis\\b"
+    ],
+    "software_engineering": [
+      "\\bpython\\b", "\\bjava\\b", "\\bjavascript\\b", "\\btypescript\\b", "\\breact\\b",
+      "\\bnode\\.?js\\b", "\\baws\\b", "\\bkubernetes\\b", "\\bdocker\\b",
+      "\\bmicroservices\\b", "\\bsql\\b", "\\bapi\\b"
+    ],
+    "b2b_sales": [
+      "\\bb2b\\b", "\\bsales\\b", "\\bbusiness development\\b", "\\bchannel partner\\b",
+      "\\bquota\\b", "\\bpipeline\\b", "\\benterprise sales\\b"
+    ],
+    "product_management": [
+      "\\bproduct manager\\b", "\\bproduct owner\\b", "\\broadmap\\b",
+      "\\buser stories\\b", "\\bstakeholder\\b", "\\bgo-to-market\\b"
+    ],
+    "finance": [
+      "\\bfp&a\\b", "\\bbudget(ing)?\\b", "\\bforecast(ing)?\\b", "\\bp&l\\b",
+      "\\baccounting\\b", "\\bcontroller\\b", "\\baudit\\b"
+    ],
+    "hr_talent": [
+      "\\brecruit(ing|er)?\\b", "\\btalent acquisition\\b", "\\bonboarding\\b",
+      "\\bhris\\b", "\\bpeople ops\\b"
+    ],
+    "leadership": [
+      "\\bled\\b", "\\bmanaged\\b", "\\bteam of\\b", "\\bhead\\b", "\\bdirector\\b",
+      "\\bvp\\b", "\\bchief\\b"
+    ]
+  },
+  "query_synonyms": {
+    "ops": ["operations", "head of operations"],
+    "operations": ["ops", "head of operations"],
+    "swe": ["software engineer", "developer"],
+    "pm": ["product manager"],
+    "bd": ["business development", "sales"]
+  },
+  "scorecards": [
+    {
+      "id": "greenfield_ops",
+      "title": "Greenfield operations / plant or site leadership",
+      "match": ["greenfield", "manufacturing plant", "plant head", "factory", "production plant", "capacity ramp"],
+      "dimensions": [
+        "Plant / manufacturing operations (production, yield, capacity)",
+        "Greenfield or major site setup / ramp experience",
+        "Supply chain, quality, production engineering",
+        "Leadership span (plant head, P&L, large teams)"
+      ]
+    },
+    {
+      "id": "head_of_ops_general",
+      "title": "Head of Operations / Director Ops (general)",
+      "match": ["head of operations", "director of operations", "director ops", "hoo", "head of ops", "operations head", "coo"],
+      "dimensions": [
+        "End-to-end operations ownership (not only one project stream)",
+        "Scale: multi-site, large teams, or material P&L / budget",
+        "Process, vendors, logistics, or service delivery excellence",
+        "Crisis / turnaround / scaling experience",
+        "Cross-functional leadership with exec stakeholders",
+        "Industry fit for the mandate named by the user"
+      ]
+    },
+    {
+      "id": "b2b_sales",
+      "title": "B2B sales / BD / channel",
+      "match": ["b2b", "sales", "business development", "channel partner", "quota", "enterprise sales", "bd role"],
+      "dimensions": [
+        "B2B / enterprise or channel sales evidence (not only retail/service)",
+        "Quota, pipeline, wins, or revenue ownership",
+        "Domain / buyer familiarity if user named an industry",
+        "Seniority match (IC hunter vs manager vs head of sales)",
+        "Contactability (email/phone) for outreach"
+      ]
+    },
+    {
+      "id": "software_engineering_ic",
+      "title": "Software engineering (IC or lead)",
+      "match": ["software engineer", "backend", "frontend", "full stack", "swe"],
+      "dimensions": [
+        "Languages/stack evidenced vs claimed",
+        "System design / scale exposure if senior",
+        "Ownership: shipped features vs coursework/tutorials only",
+        "Seniority vs mandate (junior/mid/senior/staff)"
+      ]
+    },
+    {
+      "id": "general_ic_or_lead",
+      "title": "General role fit (auto scorecard)",
+      "match": [],
+      "dimensions": [
+        "Relevant domain experience for the mandate described",
+        "Level / seniority match",
+        "Evidence of ownership and outcomes (not only responsibilities lists)",
+        "Leadership or IC depth as required by the question",
+        "Contactability and red flags (SUPPRESSED, empty claims, thin PDF)"
+      ]
+    }
+  ]
+}
