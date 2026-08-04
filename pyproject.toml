@@ -46,7 +46,7 @@ dev = [
     "reportlab>=4,<5",
     "Pillow>=10,<12",
     "ruff>=0.6,<1",
-    "mypy>=1.11,<2",
+    "mypy>=1.11,<3",
     "pip-audit>=2.7,<3",
     "pre-commit>=3.7,<4",
 ]
