@@ -42,7 +42,7 @@ mcp = ["mcp>=2.0"]
 cli = ["rich", "prompt_toolkit"]
 dev = [
     "pytest>=8,<9",
-    "pytest-cov>=5,<6",
+    "pytest-cov>=5,<8",
     "reportlab>=4,<5",
     "Pillow>=10,<12",
     "ruff>=0.6,<1",
